@@ -1,0 +1,137 @@
+import os
+clear = lambda: os.system("clear")
+clear()
+from config import total
+import glob2
+
+
+
+# Total amount of results (URLs) to be collected.
+total = 1000
+
+read_files = glob2.glob("*.txt")
+
+with open("result.txt", "wb") as outfile:
+    for f in read_files:
+        with open(f, "rb") as infile:
+            outfile.write(infile.read())
+
+
+print("#########################################################")
+print("#        Email Scraper #")
+print("#########################################################\n\n")
+
+try:
+    from googlesearch import search
+except:
+    upgrade_pip = lambda: os.system("pip3 install --upgrade pip")
+    install_google = lambda: os.system("pip3 install google glob2")
+    reload_scraper = lambda: os.system("python3 scraper.py")
+    print("Upgrading Pip")
+    print("----------------------------------------------------------")
+    upgrade_pip()
+    print("Downloading Google Library and Glob2")
+    print("----------------------------------------------------------")
+    install_google()
+    print("Instalation complete: Ready to start scraping")
+    print("----------------------------------------------------------")
+    reload_scraper()
+import re, urllib.request, time
+
+query = input("Digite a palavra chave: ")
+print("\n\n----------------------------------------------------------")
+print("\033[1;32;40mStarting Scrapping Function\033[0;37;40m")
+print("----------------------------------------------------------")
+for j in search(query, tld="com", num=int(total), stop=int(total), pause=2):
+    URLs = open("urls - " + query + ".csv","a")
+    URLs.write(j + "\n")
+    print(j)
+
+emailRegex = re.compile(r'''
+#example :
+#something-.+_@somedomain.com
+(
+([a-zA-Z_.+]+
+@
+[a-zA-Z_.+]+)
+)
+''', re.VERBOSE)
+
+#Extracting Emails
+def extractEmailsFromUrlText(urlText):
+    extractedEmail = emailRegex.findall(urlText)
+    allemails = []
+    for email in extractedEmail:
+        allemails.append(email[0])
+    lenh = len(allemails)
+    print("\tNumber of Emails : %s\n"%lenh )
+    seen = set()
+    for email in allemails:
+        if email not in seen:  # faster than `word not in output`
+
+            try:  
+                
+            
+                if str(".jpg") in email or str(".png")in email:
+
+                    pass
+
+                
+                else:
+                    seen.add(email)
+                    emailFile.write(email+"\n") #appending Emails to a filerea
+
+
+                
+            except:
+
+                print("Erro e mail")
+                
+
+#HtmlPage Read Func
+def htmlPageRead(url, i):
+    try:
+        start = time.time()
+        headers = { 'User-Agent' : 'Mozilla/5.0' }
+        request = urllib.request.Request(url, None, headers)
+        response = urllib.request.urlopen(request)
+        urlHtmlPageRead = response.read()
+        urlText = urlHtmlPageRead.decode()
+        print ("%s.%s\tFetched in : %s" % (i, url, (time.time() - start)))
+        extractEmailsFromUrlText(urlText)
+    except:
+        pass
+    
+#EmailsLeechFunction
+def emailsLeechFunc(url, i):
+    
+    try:
+        htmlPageRead(url,i)
+    except urllib.error.HTTPError as err:
+        if err.code == 404:
+            try:
+                url = 'http://webcache.googleusercontent.com/search?q=cache:'+url
+                htmlPageRead(url, i)
+            except:
+                pass
+        else:
+            pass    
+      
+# TODO: Open a file for reading urls
+start = time.time()
+urlFile = open("urls - " + query + ".csv", 'r')
+emailFile = open("emails - " + query + ".csv", 'a')
+i=0
+#Iterate Opened file for getting single url
+for urlLink in urlFile.readlines():
+    urlLink = urlLink.strip('\'"')
+    i=i+1
+    emailsLeechFunc(urlLink, i)
+print ("Elapsed Time: %s" % (time.time() - start))
+
+urlFile.close()
+emailFile.close()
+
+print("\n\n----------------------------------------------------------")
+print("\033[1;32;40mScrapping Function Ended\033[0;37;40m")
+print("----------------------------------------------------------")

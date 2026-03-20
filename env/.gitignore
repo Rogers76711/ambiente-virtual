@@ -1,0 +1,6 @@
+*.txt
+.google-cookie
+pyvenv.cfg
+Lib
+Scripts
+__pycache__
